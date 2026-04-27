@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Beauty Store</title>
+
+<style>
+body {
+    font-family: Arial;
+    margin: 0;
+    background: #fff0f5;
+}
+
+header {
+    background: #d63384;
+    color: white;
+    text-align: center;
+    padding: 15px;
+}
+
+.container {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+/* CATÁLOGO */
+.catalogo {
+    width: 70%;
+    display: flex;
+    flex-wrap: wrap;
+    padding: 20px;
+}
+
+.producto {
+    background: white;
+    width: 30%;
+    margin: 10px;
+    padding: 10px;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.producto img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+}
+
+/* BOTONES */
+button {
+    background: #ff4da6;
+    color: white;
+    border: none;
+    padding: 6px;
+    cursor: pointer;
+    border-radius: 5px;
+    margin: 2px;
+}
+
+/* CARRITO */
+.carrito {
+    width: 30%;
+    background: #ffe6f0;
+    padding: 20px;
+}
+
+.item {
+    margin-bottom: 10px;
+    background: white;
+    padding: 5px;
+    border-radius: 5px;
+}
+
+/* RESPONSIVE */
+@media(max-width: 768px){
+    .catalogo, .carrito {
+        width: 100%;
+    }
+    .producto {
+        width: 90%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>💄 Beauty Store</h1>
+</header>
+
+<div class="container">
+
+<div class="catalogo" id="catalogo"></div>
+
+<div class="carrito">
+    <h2>🛍️ Carrito</h2>
+    <div id="carrito"></div>
+    <h3>Total: $<span id="total">0</span></h3>
+    <button onclick="vaciar()">Vaciar carrito</button>
+</div>
+
+</div>
+
+<script>
+const productos = [
+    {id:1, nombre:"Labial", precio:150, img:"https://images.unsplash.com/photo-1586495777744-4413f21062fa?w=300"},
+    {id:2, nombre:"Base", precio:300, img:"https://images.unsplash.com/photo-1600180758890-6b94519a8ba6?w=300"},
+    {id:3, nombre:"Sombras", precio:250, img:"https://images.unsplash.com/photo-1596464716127-f2a82984de30?w=300"},
+    {id:4, nombre:"Rubor", precio:180, img:"https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?w=300"},
+    {id:5, nombre:"Delineador", precio:120, img:"https://images.unsplash.com/photo-1629198735660-e39ea93f0c13?w=300"},
+    {id:6, nombre:"Mascara", precio:200, img:"https://images.unsplash.com/photo-1585386959984-a41552231658?w=300"}
+];
+
+let carrito = JSON.parse(localStorage.getItem("carrito")) || [];
+
+// MOSTRAR PRODUCTOS
+const catalogo = document.getElementById("catalogo");
+
+productos.forEach(p => {
+    catalogo.innerHTML += `
+        <div class="producto">
+            <img src="${p.img}">
+            <h3>${p.nombre}</h3>
+            <p>$${p.precio}</p>
+            <button onclick="agregar(${p.id})">Agregar</button>
+        </div>
+    `;
+});
+
+// AGREGAR
+function agregar(id){
+    const existe = carrito.find(p => p.id === id);
+
+    if(existe){
+        existe.cantidad++;
+    } else {
+        const producto = productos.find(p => p.id === id);
+        carrito.push({...producto, cantidad:1});
+    }
+
+    guardar();
+}
+
+// MOSTRAR CARRITO
+function mostrar(){
+    const div = document.getElementById("carrito");
+    div.innerHTML = "";
+    let total = 0;
+
+    carrito.forEach((p, i) => {
+        total += p.precio * p.cantidad;
+
+        div.innerHTML += `
+            <div class="item">
+                ${p.nombre} ($${p.precio}) x ${p.cantidad}
+                <br>
+                <button onclick="sumar(${i})">+</button>
+                <button onclick="restar(${i})">-</button>
+                <button onclick="eliminar(${i})">X</button>
+            </div>
+        `;
+    });
+
+    document.getElementById("total").innerText = total;
+}
+
+// FUNCIONES
+function sumar(i){
+    carrito[i].cantidad++;
+    guardar();
+}
+
+function restar(i){
+    carrito[i].cantidad--;
+    if(carrito[i].cantidad <= 0){
+        carrito.splice(i,1);
+    }
+    guardar();
+}
+
+function eliminar(i){
+    carrito.splice(i,1);
+    guardar();
+}
+
+function vaciar(){
+    carrito = [];
+    guardar();
+}
+
+// GUARDAR EN MEMORIA
+function guardar(){
+    localStorage.setItem("carrito", JSON.stringify(carrito));
+    mostrar();
+}
+
+// INICIAR
+mostrar();
+</script>
+
+</body>
+</html>
